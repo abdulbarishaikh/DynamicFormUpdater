@@ -1,139 +1,322 @@
-# **DynamicFormUpdater**
 
-This repository contains a `DynamicFormUpdater` class built using JavaScript and jQuery. The class is designed to dynamically bind event handlers (like `change`, `input`, `click`, etc.) to specified elements and process responses via AJAX requests. It allows you to dynamically populate select options or other form elements based on external data.
+# 🚀 DynamicFormUpdater
 
-## **Features**
+### Simplify Dynamic Form Updates with JavaScript & AJAX
 
-- Dynamically binds event handlers to DOM elements.
-- Makes AJAX requests to a specified URL and processes the response.
-- Updates DOM elements (such as `<select>` options) based on the AJAX response.
-- Supports emptying select fields before adding new data.
-- Automatically handles focus for the updated elements.
+[![GitHub stars](https://img.shields.io/github/stars/abdulbarishaikh/DynamicFormUpdater?style=for-the-badge)](https://github.com/abdulbarishaikh/DynamicFormUpdater/stargazers)
+[![GitHub forks](https://img.shields.io/github/forks/abdulbarishaikh/DynamicFormUpdater?style=for-the-badge)](https://github.com/abdulbarishaikh/DynamicFormUpdater/network)
+[![GitHub issues](https://img.shields.io/github/issues/abdulbarishaikh/DynamicFormUpdater?style=for-the-badge)](https://github.com/abdulbarishaikh/DynamicFormUpdater/issues)
+[![GitHub license](https://img.shields.io/github/license/abdulbarishaikh/DynamicFormUpdater?style=for-the-badge)](LICENSE)
 
-## **Class: `DynamicFormUpdater`**
+**DynamicFormUpdater** is a lightweight JavaScript utility designed to make dynamic form updates easier using events, AJAX requests, and configurable data mapping.
 
-### **Constructor**
+Stop writing repetitive event handlers and AJAX logic for every dependent form field. Configure your source element, target element, and data — and let DynamicFormUpdater handle the updates.
 
-```js
-constructor(element, targetElementObj, events = "click")
+---
+
+## ✨ Features
+
+- ⚡ Dynamically update form elements.
+- 🔄 Fetch data using AJAX requests.
+- 🎯 Support for dependent dropdowns.
+- 🧩 Configurable source and target elements.
+- 📦 Populate dropdowns using static or API data.
+- 🎨 Customize option labels and values.
+- 🧹 Clear existing options before updating.
+- 🎧 Support for multiple DOM events.
+- 🔧 Simple configuration-based implementation.
+
+---
+
+## 💡 Why DynamicFormUpdater?
+
+Imagine you have a form with Country, State, and City dropdowns.
+
+Normally, you need to write separate event handlers and AJAX requests to update each dropdown.
+
+With DynamicFormUpdater, you can simplify this process using reusable configurations.
+
+### Without DynamicFormUpdater
+
+```javascript
+$('#country').on('change', function () {
+    $.ajax({
+        url: '/get-states',
+        data: {
+            countryId: $(this).val()
+        },
+        success: function (data) {
+            $('#state').empty();
+
+            data.forEach(function (item) {
+                $('#state').append(
+                    $('<option>', {
+                        value: item.id,
+                        text: item.name
+                    })
+                );
+            });
+        }
+    });
+});
 ```
 
+### With DynamicFormUpdater
 
+```javascript
+const updater = new DynamicFormUpdater(
+    '#country',
+    {
+        element: '#state',
+        url: '/get-states',
+        requestParameters: {
+            method: 'GET'
+        },
+        makeEmpty: true,
+        labelText: 'name',
+        labelValue: 'id'
+    },
+    'change'
+);
+```
 
-### **Element:** 
-The DOM element that triggers the event (e.g., #select1).
+**Less repetitive code. More reusable logic.**
 
-### **TargetElementObj:**
-An object containing configuration for the target element, including:
+---
 
-- `element:` The target element to be updated.
-- ```url:``` The URL to send the AJAX request to.
-- ```requestParameters:``` An object containing request settings (optional).
-- ```makeEmpty:``` Boolean to determine whether to empty the target element before adding new data (optional).
-- ```labelText:``` The property from the response to use as the display text for options (optional).
-- ```labelValue:``` The property from the response to use as the option's value (optional).
-- ```data:``` A static array of data to be populated directly into the target element (optional).
-- ```events:``` A string (or array of strings) representing the events that should trigger the handler (default: "click").
-## **Methods**
-``change()``
-Handles the change event. If the targetObj has a data property, it calls addData() to update the target element. If the targetObj has a url property, it calls sendRequest() to perform an AJAX request and update the target element with the returned data.
+## 📦 Installation
 
-``sendRequest()``
-Makes an AJAX request to the specified URL (targetObj.url). The method expects a response to either directly populate the target element or to format it based on labelText and labelValue properties.
+### 1. Clone the repository
 
-- Response handling:
-  - If the response contains labelText and labelValue properties, the options are generated accordingly.
-  - If the response has optionLabel and optionValue, it will use those to update the options.
-  - Otherwise, it assumes the response is an array with objects, creating options from name and id.
-``propertyExists(array, property)``
-Checks if a property exists in any of the objects within the array. Returns ``true`` if the property exists in any object; otherwise, returns ``false``.
+```bash
+git clone https://github.com/abdulbarishaikh/DynamicFormUpdater.git
 
-``addData(data)``
-Populates the target element with the provided data. It can handle both array and object-based data:
+cd DynamicFormUpdater
+```
 
-- For `<select>` elements, it generates <option> elements.
-- For other elements, it updates the value of the element (comma-separated if multiple values exist).
-- Optionally empties the target element first based on makeEmpty.
-## **Usage Example**
-**Using Data**
-```js 
-let obj = new DynamicFormUpdater('#select1',
+### 2. Include jQuery
+
+```html
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+```
+
+### 3. Include DynamicFormUpdater
+
+Include the main JavaScript file from the repository in your HTML file.
+
+```html
+<script src="path/to/DynamicFormUpdater.js"></script>
+```
+
+> Note: The project currently uses JavaScript and jQuery. npm installation and framework-specific integrations are planned.
+
+---
+
+## 🚀 Quick Start
+
+### Example 1: Update dropdown using static data
+
+```javascript
+const updater = new DynamicFormUpdater(
+    '#select1',
     {
         element: '#select2',
-        labelText: "username",
-        labelValue: "id",
+        labelText: 'username',
+        labelValue: 'id',
         data: [
-            { optionLabel: "A", optionValue: '1' },
-            { optionLabel: "B", optionValue: '2', isSelected: true }
-        ],
+            {
+                optionLabel: 'John',
+                optionValue: '1'
+            },
+            {
+                optionLabel: 'David',
+                optionValue: '2',
+                isSelected: true
+            }
+        ]
     },
-    'change');
+    'change'
+);
 ```
-**Using URL**
-```js
-$(function () {
-    let obj = new DynamicFormUpdater('#select1', {
+
+### Example 2: Update dropdown using AJAX
+
+```javascript
+const updater = new DynamicFormUpdater(
+    '#select1',
+    {
         element: '#select2',
         url: 'https://jsonplaceholder.typicode.com/users',
         requestParameters: {
-            method: "GET"
+            method: 'GET'
         },
         makeEmpty: true,
-        labelText: "username",
-        labelValue: "id",
-    }, 'change');
-});
+        labelText: 'username',
+        labelValue: 'id'
+    },
+    'change'
+);
 ```
-In this example, an instance of the `DynamicFormUpdater` class is created, where:
 
-- `#select1` is the triggering element.
-- `#select2` is the target element to be updated.
-- It fetches data from the given URL ``(https://jsonplaceholder.typicode.com/users)`` using the GET method.
-- It empties the target element before appending the new data (as specified by `makeEmpty: true`).
-- The `labelText` and `labelValue` properties are used to display `username` as the label and `id` as the value in the target select.
-#
-# **Events Supported**
-The `DynamicFormUpdater` class can bind and respond to the following events:
+### HTML
 
-- `change:` Triggered when the value of an input/select/checkbox changes.
-- `input:` Triggered when the user types into an `<input>` element or changes the value of a `<textarea>`.
-- `focus:` Triggered when the input/select/checkbox element gains focus.
-- `blur:` Triggered when the input/select/checkbox element loses focus.
-- `focusin:` Triggered when the input/select/checkbox element is focused (bubbles).
-- `focusout:` Triggered when the input/select/checkbox element loses focus (bubbles).
-- `select:` Triggered when a selection of text inside an `<input>` element is made.
-- `click:` Triggered when a checkbox or radio button is clicked.
-- `keydown:` Triggered when a key is pressed while the input element is focused.
-- `keypress:` Triggered when a key is pressed and held while the input element is focused.
-- `keyup:` Triggered when a key is released while the input element is focused.
-#
-# **Installation**
-- Clone this repository:
+```html
+<select id="select1">
+    <option value="">Select an option</option>
+    <option value="1">Option 1</option>
+</select>
 
-```js
-git clone https://github.com/yourusername/your-repository.git
+<select id="select2">
+    <option value="">Select a value</option>
+</select>
 ```
-- Include jQuery in your project:
 
-```js
-<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+---
+
+## ⚙️ Configuration Options
+
+| Option | Description |
+|---|---|
+| `element` | Target element to update |
+| `url` | API endpoint for fetching data |
+| `requestParameters` | AJAX request configuration |
+| `makeEmpty` | Clears existing target options |
+| `labelText` | Property used for option text |
+| `labelValue` | Property used for option value |
+| `data` | Static data for populating elements |
+| `events` | Events that trigger updates |
+
+---
+
+## 🎧 Supported Events
+
+DynamicFormUpdater supports the following documented event types:
+
+- `change`
+- `input`
+- `click`
+- `focus`
+- `blur`
+- `focusin`
+- `focusout`
+- `select`
+- `keydown`
+- `keypress`
+- `keyup`
+
+---
+
+## 🔧 Available Methods
+
+| Method | Description |
+|---|---|
+| `change()` | Handles configured form events |
+| `sendRequest()` | Sends an AJAX request |
+| `addData(data)` | Adds data to the target element |
+
+---
+
+## 🌐 Framework Compatibility Roadmap
+
+We aim to make DynamicFormUpdater accessible across modern frontend frameworks.
+
+| Framework | Status |
+|---|---|
+| JavaScript / jQuery | Current implementation |
+| Vanilla JavaScript | Planned |
+| React | Planned |
+| Vue.js | Planned |
+| Angular | Planned |
+| TypeScript | Planned |
+
+---
+
+## 🗺️ Roadmap
+
+- [ ] Improve core JavaScript architecture.
+- [ ] Add comprehensive error handling.
+- [ ] Add asynchronous request support.
+- [ ] Improve Vanilla JavaScript compatibility.
+- [ ] Introduce React integration.
+- [ ] Introduce Vue.js integration.
+- [ ] Introduce Angular integration.
+- [ ] Add TypeScript support.
+- [ ] Publish on npm.
+- [ ] Create interactive demos.
+- [ ] Improve automated test coverage.
+- [ ] Expand documentation.
+
+---
+
+## 🤝 Contributing
+
+Contributions are always welcome!
+
+If you have an idea, bug fix, or feature improvement, feel free to contribute.
+
+### How to contribute
+
+1. Fork this repository.
+2. Create a new branch.
+
+```bash
+git checkout -b feature/your-feature
 ```
-- Include the JavaScript file containing the DynamicFormUpdater class in your project.
 
-#
+3. Make your changes.
+4. Commit your changes.
 
-# **Contributing**
-- Fork this repository.
-- Create a new branch (``git checkout -b feature-branch``).
-- Commit your changes (``git commit -am 'Add new feature'``).
-- Push to the branch (``git push origin feature-branch``).
-- Create a new Pull Request.
-# **License**
-This project is licensed under the MIT License - see the LICENSE.md file for details.
-
-
+```bash
+git commit -m "Add: your feature"
 ```
-This markdown code will be properly formatted once you paste it into your `README.md` file in your project repository.
 
-Let me know if you need anything else!
+5. Push your branch.
+
+```bash
+git push origin feature/your-feature
 ```
+
+6. Open a Pull Request.
+
+---
+
+## 🐛 Bug Reports & Feature Requests
+
+Found a bug or have an idea?
+
+[Create an Issue](https://github.com/abdulbarishaikh/DynamicFormUpdater/issues)
+
+Your feedback helps make DynamicFormUpdater better!
+
+---
+
+## ⭐ Support the Project
+
+If you find DynamicFormUpdater useful:
+
+- ⭐ Star this repository.
+- 🍴 Fork it and experiment.
+- 🐛 Report bugs.
+- 💡 Suggest new features.
+- 🤝 Contribute improvements.
+- 📢 Share it with other developers.
+
+Every star, contribution, and suggestion helps this project grow!
+
+---
+
+## 📄 License
+
+Please check the [LICENSE](LICENSE) file for licensing information.
+
+---
+
+<div align="center">
+
+### ❤️ Built for developers, by developers.
+
+**DynamicFormUpdater**
+
+[GitHub Repository](https://github.com/abdulbarishaikh/DynamicFormUpdater) · [Report an Issue](https://github.com/abdulbarishaikh/DynamicFormUpdater/issues)
+
+</div>
